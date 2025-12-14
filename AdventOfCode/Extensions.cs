@@ -241,7 +241,7 @@ namespace AdventOfCode
             return dict.TryGetValue(key, out value) ? value : defaultValue;
         }
 
-        public static bool[][] GetBooleanPermutations(int n)
+        public static bool[][] GetBooleanPermutationsMatrix(int n)
         {
             List<bool[]> matrix = new List<bool[]>();
             double count = Math.Pow(2, n);

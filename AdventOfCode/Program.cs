@@ -9,8 +9,8 @@ namespace AdventOfCode
 {
     class Program
     {
-        private const int Year = 2024;
-        private const bool RunSpecificDay = true;
+        private const int Year = 2025;
+        private const bool RunSpecificDay = false;
 
         static async Task Main(string[] args)
         {
@@ -20,7 +20,7 @@ namespace AdventOfCode
 
             if (RunSpecificDay)
             {
-                var day = new Day15(Year);
+                var day = new Day1(Year);
                 day.Run();
             }
             else
