@@ -9,10 +9,13 @@
   <ItemGroup>
     <Compile Remove="2023\**" />
     <Compile Remove="2024\**" />
+    <Compile Remove="2025\**" />
     <EmbeddedResource Remove="2023\**" />
     <EmbeddedResource Remove="2024\**" />
+    <EmbeddedResource Remove="2025\**" />
     <None Remove="2023\**" />
     <None Remove="2024\**" />
+    <None Remove="2025\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -67,9 +70,5 @@
     <Compile Remove="2022\Days\Day8.cs" />
     <Compile Remove="2022\Days\Day9.cs" />
     <Compile Remove="2022\Days\DayX.cs" />
-    <Compile Remove="2025\Days\Day10.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="2026\" />
   </ItemGroup>
 </Project>

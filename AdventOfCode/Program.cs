@@ -1,9 +1,8 @@
-﻿using System;
-using System.Diagnostics;
+﻿using AdventOfCode.Days;
+using System;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using AdventOfCode.Days;
 
 namespace AdventOfCode
 {
