@@ -53,6 +53,11 @@
     <None Remove="2025\Input\day3 %28copy%29.txt" />
     <None Remove="2025\Input\day2.txt" />
     <None Remove="2025\Input\day1.txt" />
+    <None Remove="2025\Input\day10.txt" />
+    <None Remove="Google.OrTools" />
+    <None Remove="Google.Protobuf" />
+    <None Remove="Google.OrTools.runtime.osx-arm64" />
+    <None Remove="2025\Input\day10 %28copy%29.txt" />
   </ItemGroup>
 
   <ItemGroup>
@@ -105,8 +110,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Combinatorics" Version="2.0.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.33.2" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="2022\Days\Day1.cs" />
@@ -162,6 +168,12 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="2025\Input\day9.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="2025\Input\day10.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="2025\Input\day10 %28copy%29.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
