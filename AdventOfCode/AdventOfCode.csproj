@@ -71,4 +71,9 @@
     <Compile Remove="2022\Days\Day9.cs" />
     <Compile Remove="2022\Days\DayX.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="2026\Input\day1.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>
