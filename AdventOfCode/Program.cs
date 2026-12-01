@@ -20,7 +20,7 @@ namespace AdventOfCode
 
             if (RunSpecificDay)
             {
-                var day = new Day19(Year);
+                var day = new Day15(Year);
                 day.Run();
             }
             else
