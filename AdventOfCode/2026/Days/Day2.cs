@@ -25,6 +25,10 @@ namespace AdventOfCode.Days
 
             Console.WriteLine($"Rearranged program is: {rearrangedProgram}");
             Console.WriteLine($"Total distance for rearranged input program is: {totalDistancePt2}");
+
+            var totalDistanceEZ = File.ReadAllText(InputPath).Length * Way.Length - Way.Length + 1;
+
+            Console.WriteLine($"Total distance for rearranged input program (EZ) is: {totalDistanceEZ}");
         }
 
         private int SendRobot(string robotProgram)
