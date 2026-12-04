@@ -10,16 +10,73 @@ namespace AdventOfCode.Days
     {
         public Day3(int year) : base(year) { }
 
-        private readonly List<Point> _directions = new() { new(0,1), new(0,-1), new(1,0), new(-1,0) };
+        private readonly List<Point> _directions = [new(0, 1), new(0, -1), new(1, 0), new(-1, 0)];
 
         public override void Run()
         {
+            // p1
+            
             var input = File.ReadAllLines(InputPath);
-            var trees = GetTrees(input);
             var lines = GetLines(input);
             var squares = GetRectangles(lines, squares: true);
 
             Console.WriteLine($"Found {squares.Count} squares");
+
+            // p2
+            
+            var treeSet = GetTrees(input).Select(x => $"{x}").ToHashSet();
+            var treeList = GetTrees(input).ToList();
+
+            var allSquares = new List<Rectangle>();
+            for (int i = 0; i < treeList.Count - 1; i++)
+            {
+                for (int j = i + 1; j < treeList.Count; j++)
+                {
+                    var squaresForLine = GetSquaresForLine(treeList[i], treeList[j], treeSet);
+                    allSquares.AddRange(squaresForLine);
+                }
+            }
+            
+            var dedupedSquares = allSquares.GroupBy(x => $"{x}").Select(x => x.First()).ToList();
+            Console.WriteLine($"Found {dedupedSquares.Count} squares of any angles! (with duplicates: {allSquares.Count})");
+        }
+
+        private List<Rectangle> GetSquaresForLine(Point p1, Point p2, HashSet<string> trees)
+        {
+            var result = new List<Rectangle>();
+            
+            // 1 side
+            var dRow = p2.Row - p1.Row;
+            var dCol = p2.Col - p1.Col;
+            var dVector = new Point(dRow, dCol);
+
+            var p2_p3_vector = TurnRight(dVector);
+            var p3 = p2.Add(p2_p3_vector);
+
+            var p3_p4_vector = TurnRight(p2_p3_vector);
+            var p4 = p3.Add(p3_p4_vector);
+
+            // 2 side
+            var p5 = p1.Add(p3_p4_vector);
+            var p6 = p5.Add(dVector);
+
+            var hasP3 = trees.Contains($"{p3}");
+            var hasP4 = trees.Contains($"{p4}");
+
+            if (hasP3 && hasP4 && new[] { $"{p1}", $"{p2}", $"{p3}", $"{p4}" }.ToHashSet().Count == 4)
+            {
+                result.Add(new Rectangle(p1,p2,p3,p4));
+            }
+                    
+            var hasP5 = trees.Contains($"{p5}");
+            var hasP6 = trees.Contains($"{p6}");
+
+            if (hasP5 && hasP6 && new[] { $"{p1}", $"{p2}", $"{p5}", $"{p6}" }.ToHashSet().Count == 4)
+            {
+                result.Add(new Rectangle(p1,p2,p5,p6));
+            }
+
+            return result;
         }
 
         private List<Rectangle> GetRectangles(List<Line> lines, bool squares = false)
@@ -141,21 +198,20 @@ namespace AdventOfCode.Days
         {
             public Line(Point p1, Point p2)
             {
-                Trees = new[] { p1, p2 }.ToHashSet();
-                Code = ToString();
+                Trees = new[] { p1, p2 }.OrderBy(x => $"{x}").ToList();
+                Code = $"[{Trees[0]}, {Trees[1]}]";
             }
 
-            public HashSet<Point> Trees { get; set; } = new HashSet<Point>();
+            public List<Point> Trees { get; }
 
-            public Point From => Trees.OrderBy(x => $"{x}").ToList()[0];
-            public Point To => Trees.OrderBy(x => $"{x}").ToList()[1];
+            public Point From => Trees[0];
+            public Point To => Trees[1];
 
-            public string Code { get; set; }
+            public string Code { get; }
 
             public override string ToString()
             {
-                var x = Trees.OrderBy(x => $"{x}").ToList();
-                return $"[{x[0]}, {x[1]}]";
+                return Code;
             }
         }
 
@@ -163,19 +219,20 @@ namespace AdventOfCode.Days
         {
             public Rectangle(Point p1, Point p2, Point p3, Point p4)
             {
-                Trees = new[] { p1, p2, p3, p4 }.ToHashSet();
-                Code = ToString();
+                Trees = new[] { p1, p2, p3, p4 }.OrderBy(x => $"{x}").ToList();
+                Code = $"[{Trees[0]}, {Trees[1]}, {Trees[2]}, {Trees[3]}]";
             }
 
-            public HashSet<Point> Trees { get; set; } = new HashSet<Point>();
+            public List<Point> Trees { get; }
 
-            public string Code { get; set; }
+            public string Code { get; }
 
             public override string ToString()
             {
-                var x = Trees.OrderBy(x => $"{x}").ToList();
-                return $"[{x[0]}, {x[1]}, {x[2]}, {x[3]}]";
+                return Code;
             }
         }
+
+        private Point TurnRight(Point vector) => new (vector.Col, vector.Row * -1);
     }
 }
