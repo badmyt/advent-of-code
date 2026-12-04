@@ -32,8 +32,9 @@ namespace AdventOfCode.Days
             {
                 for (int j = i + 1; j < treeList.Count; j++)
                 {
-                    var squaresForLine = GetSquaresForLine(treeList[i], treeList[j], treeSet);
-                    allSquares.AddRange(squaresForLine);
+                    var squareForLine = GetSquareForLine(treeList[i], treeList[j], treeSet);
+                    if (squareForLine != null)
+                        allSquares.Add(squareForLine);
                 }
             }
             
@@ -41,11 +42,8 @@ namespace AdventOfCode.Days
             Console.WriteLine($"Found {dedupedSquares.Count} squares of any angles! (with duplicates: {allSquares.Count})");
         }
 
-        private List<Rectangle> GetSquaresForLine(Point p1, Point p2, HashSet<string> trees)
+        private Rectangle GetSquareForLine(Point p1, Point p2, HashSet<string> trees)
         {
-            var result = new List<Rectangle>();
-            
-            // 1 side
             var dRow = p2.Row - p1.Row;
             var dCol = p2.Col - p1.Col;
             var dVector = new Point(dRow, dCol);
@@ -56,27 +54,15 @@ namespace AdventOfCode.Days
             var p3_p4_vector = TurnRight(p2_p3_vector);
             var p4 = p3.Add(p3_p4_vector);
 
-            // 2 side
-            var p5 = p1.Add(p3_p4_vector);
-            var p6 = p5.Add(dVector);
-
             var hasP3 = trees.Contains($"{p3}");
             var hasP4 = trees.Contains($"{p4}");
 
             if (hasP3 && hasP4 && new[] { $"{p1}", $"{p2}", $"{p3}", $"{p4}" }.ToHashSet().Count == 4)
             {
-                result.Add(new Rectangle(p1,p2,p3,p4));
-            }
-                    
-            var hasP5 = trees.Contains($"{p5}");
-            var hasP6 = trees.Contains($"{p6}");
-
-            if (hasP5 && hasP6 && new[] { $"{p1}", $"{p2}", $"{p5}", $"{p6}" }.ToHashSet().Count == 4)
-            {
-                result.Add(new Rectangle(p1,p2,p5,p6));
+                return new Rectangle(p1,p2,p3,p4);
             }
 
-            return result;
+            return null;
         }
 
         private List<Rectangle> GetRectangles(List<Line> lines, bool squares = false)
