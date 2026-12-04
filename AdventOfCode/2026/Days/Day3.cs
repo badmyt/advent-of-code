@@ -1,0 +1,181 @@
+using AdventOfCode.Common;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace AdventOfCode.Days
+{
+    public class Day3 : DayBase
+    {
+        public Day3(int year) : base(year) { }
+
+        private readonly List<Point> _directions = new() { new(0,1), new(0,-1), new(1,0), new(-1,0) };
+
+        public override void Run()
+        {
+            var input = File.ReadAllLines(InputPath);
+            var trees = GetTrees(input);
+            var lines = GetLines(input);
+            var squares = GetRectangles(lines, squares: true);
+
+            Console.WriteLine($"Found {squares.Count} squares");
+        }
+
+        private List<Rectangle> GetRectangles(List<Line> lines, bool squares = false)
+        {
+            var result = new List<Rectangle>();
+
+            foreach (var line in lines)
+            {
+                var dy = line.From.Row - line.To.Row;
+                var dx = line.From.Col - line.To.Col;
+
+                if (dy != 0 && dx != 0)
+                    throw new Exception("damn");
+
+                var isVertical = dy != 0;
+
+                var adjacentLines = lines.FindAll(x =>
+                    isVertical
+                        ? x.From.Row == line.From.Row && x.To.Row == line.To.Row
+                        : x.From.Col == line.From.Col && x.To.Col == line.To.Col);
+
+                foreach (var adjacentLine in adjacentLines)
+                {
+                    if ($"{line}" == $"{adjacentLine}")
+                        continue;
+
+                    if (isVertical)
+                    {
+                        var dxFrom = Math.Abs(adjacentLine.From.Col - line.From.Col);
+                        var dxTo = Math.Abs(adjacentLine.To.Col - line.To.Col);
+                        var dyLine = Math.Abs(line.To.Row - line.From.Row);
+
+                        var isSquare = dxFrom == dxTo && dxTo == dyLine;
+                        if (squares && !isSquare)
+                            continue;
+                    }
+                    else
+                    {
+                        var dyFrom = Math.Abs(adjacentLine.From.Row - line.From.Row);
+                        var dyTo = Math.Abs(adjacentLine.To.Row - line.To.Row);
+                        var dxLine = Math.Abs(line.To.Col - line.From.Col);
+
+                        var isSquare = dyFrom == dyTo && dyTo == dxLine;
+                        if (squares && !isSquare)
+                            continue;
+                    }
+
+                    var square = new Rectangle(line.From, line.To, adjacentLine.From, adjacentLine.To);
+                    result.Add(square);
+                }
+            }
+
+            var deduped = result.GroupBy(x => $"{x}").Select(x => x.First()).ToList();
+            return deduped;
+        }
+
+        private List<Line> GetLines(string[] input)
+        {
+            var lines = new List<Line>();
+            for (int row = 0; row < input.Length; row++)
+            {
+                for (int col = 0; col < input[row].Length; col++)
+                {
+                    if (input[row][col] == '#')
+                    {
+                        var linesInAllDirections = new List<Line>();
+                        foreach (var direction in _directions)
+                        {
+                            var linesInDirection = FindLinesInDirection(input, row, col, direction.Row, direction.Col);
+                            linesInAllDirections.AddRange(linesInDirection);
+                        }
+                        lines.AddRange(linesInAllDirections);
+                    }
+                }
+            }
+
+            var deduped = lines.GroupBy(x => $"{x}").Select(x => x.First()).ToList();
+            return deduped;
+        }
+
+        private List<Line> FindLinesInDirection(string[] input, int row, int col, int dx, int dy)
+        {
+            var lines = new List<Line>();
+
+            var height = input.Length;
+            var width = input[0].Length;
+
+            for (int i = row, j = col ; i < height && i >= 0 && j < width && j >= 0; i += dy, j += dx)
+            {
+                if (i == row && j == col)
+                    continue;
+
+                if (input[i][j] == '#')
+                {
+                    lines.Add(new Line(new Point(row, col), new Point(i, j)));
+                }
+            }
+
+            return lines;
+        }
+
+        private HashSet<Point> GetTrees(string[] input)
+        {
+            var result = new HashSet<Point>();
+            for (int row = 0; row < input.Length; row++)
+            {
+                for (int col = 0; col < input[row].Length; col++)
+                {
+                    if (input[row][col] == '#')
+                    {
+                        result.Add(new Point(row, col));
+                    }
+                }
+            }
+            return result;
+        }
+
+        private class Line
+        {
+            public Line(Point p1, Point p2)
+            {
+                Trees = new[] { p1, p2 }.ToHashSet();
+                Code = ToString();
+            }
+
+            public HashSet<Point> Trees { get; set; } = new HashSet<Point>();
+
+            public Point From => Trees.OrderBy(x => $"{x}").ToList()[0];
+            public Point To => Trees.OrderBy(x => $"{x}").ToList()[1];
+
+            public string Code { get; set; }
+
+            public override string ToString()
+            {
+                var x = Trees.OrderBy(x => $"{x}").ToList();
+                return $"[{x[0]}, {x[1]}]";
+            }
+        }
+
+        private class Rectangle
+        {
+            public Rectangle(Point p1, Point p2, Point p3, Point p4)
+            {
+                Trees = new[] { p1, p2, p3, p4 }.ToHashSet();
+                Code = ToString();
+            }
+
+            public HashSet<Point> Trees { get; set; } = new HashSet<Point>();
+
+            public string Code { get; set; }
+
+            public override string ToString()
+            {
+                var x = Trees.OrderBy(x => $"{x}").ToList();
+                return $"[{x[0]}, {x[1]}, {x[2]}, {x[3]}]";
+            }
+        }
+    }
+}
