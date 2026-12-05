@@ -1,75 +1,83 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using AdventOfCode.Days;
-using Combinatorics.Collections;
-using static AdventOfCode.Extensions;
 
 namespace AdventOfCode.Days
 {
     public class Day4 : DayBase
     {
-        private const string Colors = "roygbv";
-        
         public Day4(int year) : base(year) { }
 
         public override void Run()
         {
             var lines = File.ReadAllLines(InputPath);
-            var totalInstructions = 0;
+            var trimmedLines = lines.Select(x => x.Replace("?", " ").TrimEnd().Replace(" ", "?")).ToList();
+            var totalInstructions = GetTotalInstructions(lines);
 
+            var oneLine = File.ReadAllText(InputPath).Replace("\r", "").Replace("\n", "");
+            var instructionsPart2 = GetTotalInstructions([oneLine]);
+
+            Console.WriteLine($"Total least instructions count: {totalInstructions}");
+            Console.WriteLine($"Total least instructions count (part 2): {instructionsPart2}");
+        }
+
+        private int GetTotalInstructions(string[] lines)
+        {
+            var totalInstructions = 0;
             foreach (var line in lines)
             {
-                var validColors = new HashSet<char>();
-                var illegibleColors = 0;
-                foreach (var symbol in line)
+                if (line.Length == 0 || line.Count(x => x != '?') <= 1)
                 {
-                    if (symbol == '?')
-                        illegibleColors++;
-                    else
-                        validColors.Add(symbol);
-                }
-
-                if (validColors.Count <= 1)
-                {
-                    totalInstructions += 1;
+                    totalInstructions++;
                     continue;
                 }
-                
-                var combinations = new Combinations<char>(
-                    validColors,
-                    illegibleColors
-                ).ToList();
 
-                var minInstruction = line.Length;
-                
-                foreach (var combination in combinations)
+                var minInstructionLength = line.Length;
+
+                for (int instructionLength = 1; instructionLength < line.Length; instructionLength++)
                 {
-                    var i = 0;
-                    var sb = new StringBuilder();
-                    foreach (var symbol in line)
+                    var chunks = Extensions.SplitAsArrays(line.ToArray(), instructionLength).ToList();
+                    var candidate = chunks[0].ToArray();
+                    var increaseLength = false;
+                    for (int chunkIndex = 1; chunkIndex < chunks.Count && !increaseLength; chunkIndex++)
                     {
-                        if (symbol == '?')
+                        var chunk = chunks[chunkIndex];
+                        for (int i = 0; i < chunk.Length; i++)
                         {
-                            sb.Append(combination[i]);
-                            i++;
+                            if (candidate[i] == '?')
+                            {
+                                if (chunk[i] == '?')
+                                    continue;
+                                else
+                                    candidate[i] = chunk[i];
+                            }
+                            else
+                            {
+                                if (chunk[i] == '?')
+                                    continue;
+                                else if (candidate[i] != chunk[i])
+                                {
+                                    increaseLength = true;
+                                    break;
+                                }
+                            }
                         }
-                        else
-                        {
-                            sb.Append(symbol);
-                        }
-                    }
-                    var completedLine = sb.ToString();
 
-                    var instructionLength = 0;
+                        if (increaseLength)
+                            break;
+                        
+                    }
+
+                    if (!increaseLength)
+                    {
+                        minInstructionLength = instructionLength;
+                        break;
+                    }
                 }
 
-                totalInstructions += minInstruction;
+                totalInstructions += minInstructionLength;
             }
-            
-            Console.WriteLine($"Total least instructions count: {totalInstructions}");
+            return totalInstructions;
         }
     }
 }
