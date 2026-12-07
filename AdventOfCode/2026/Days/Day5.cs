@@ -1,12 +1,8 @@
-using AdventOfCode.Days;
-using Combinatorics.Collections;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using static AdventOfCode.Extensions;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AdventOfCode.Days
 {
@@ -48,9 +44,22 @@ namespace AdventOfCode.Days
             {
                 Console.WriteLine($"{number.Number}: {string.Join("", number.Buttons.Select(y => $"[{y}]").ToArray())}");
             }
-
-            // 14627 - too low
             Console.WriteLine($"Their sum is: {sum}");
+
+
+            Console.WriteLine($"P2, Starting the grind..... {DateTime.UtcNow}");
+            var random = new Random(DateTime.UtcNow.Millisecond);
+            var val = 0;
+            var counts = new HashSet<int>() { val };
+            while (counts.Count < int.MaxValue) // need to break at some point
+            {
+                var nextButton = random.Next(0, buttons.Count);
+                val = PressButton(val, buttons[nextButton]);
+                counts.Add(val);
+            }
+
+            var p2sum = counts.Sum();
+            Console.WriteLine($"P2 sum: {p2sum}");
         }
 
         private int PressButton(int input, string button)
@@ -71,7 +80,8 @@ namespace AdventOfCode.Days
 
         private static int Oct(int input)
         {
-            return int.Parse(Convert.ToString(input, 8));
+            var output = int.Parse(Convert.ToString(input, 8));
+            return (output > 9999) ? input : output;
         }
         private static int Bksp(int input)
         {
@@ -85,7 +95,8 @@ namespace AdventOfCode.Days
         }
         private static int Mul(int input, int mul)
         {
-            return input * mul;
+            var output = input * mul;
+            return output > 9999 ? input : output;
         }
         private static int Div(int input, int div)
         {
@@ -93,9 +104,6 @@ namespace AdventOfCode.Days
         }
         private static int Rpl(int input, string replaced, string replacer)
         {
-            if (input == 0)
-                return int.Parse($"{replacer}");
-
             if (replaced.Length != 1 || replacer.Length != 1)
                 throw new InvalidOperationException("Boom");
 
@@ -104,7 +112,8 @@ namespace AdventOfCode.Days
         }
         private static int App(int input, int appendix)
         {
-            return int.Parse($"{input}{appendix}");
+            var output = int.Parse($"{input}{appendix}");
+            return output > 9999 ? input : output;
         }
 
         private List<IReadOnlyList<int>> GetPermutations(IEnumerable<int> options, int length)
