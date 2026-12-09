@@ -255,5 +255,39 @@ namespace AdventOfCode
             bool[][] arr = matrix.ToArray();
             return arr;
         }
+
+        public static string[][] RotateMatrix(string[][] matrix, int width) 
+        {
+            var result = new string[width][];
+
+            for (int i = 0; i < width; i++)
+            {
+                result[i] = new string[width];
+
+                for (int j = 0; j < width; j++)
+                {
+                    result[i][j] = matrix[width - 1 - j][i]; // clockwise
+                }
+            }
+
+            return result;
+        }
+
+        public static string[][] FlipMatrix(string[][] matrix, int width)
+        {
+            var result = new string[width][];
+
+            for (int i = 0; i < width; i++)
+            {
+                result[i] = new string[width];
+
+                for (int j = 0; j < width; j++)
+                {
+                    result[i][j] = matrix[i][width - 1 - j]; // horizontally
+                }
+            }
+
+            return result;
+        }
     }
 }
