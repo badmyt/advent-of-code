@@ -32,12 +32,11 @@ namespace AdventOfCode.Days
         public override void Run()
         {
             var nodeDictionary = GetNodeDictionary();
-            var writeableDictionary = GetNodeDictionary();
 
             // part 1
 
-            var (matrix, width) = BuildEmptyMatrix(writeableDictionary);
-            var middleElement = TraverseDictionary(writeableDictionary, matrix, width, nodeDictionary);
+            var (matrix, width) = BuildEmptyMatrix(nodeDictionary);
+            var middleElement = TraverseDictionary(nodeDictionary, matrix, width);
 
             Console.WriteLine($"Id of the middle element of the grid: {middleElement}");
 
@@ -200,37 +199,37 @@ namespace AdventOfCode.Days
             return (0, 0);
         }
 
-        private string TraverseDictionary(Dictionary<string, HashSet<string>> writeableDictionary, string[][] matrix, int width, Dictionary<string, HashSet<string>> nodeDictionary)
+        private string TraverseDictionary(Dictionary<string, HashSet<string>> nodeDictionary, string[][] matrix, int width)
         {
             int layerOffset = 0;
             string nextCornerId = null;
-            while (writeableDictionary.Count > 1)
+            while (nodeDictionary.Count > 1)
             {
-                nextCornerId = WriteOuterLayerToMatrix(writeableDictionary, matrix, width, layerOffset, nodeDictionary, nextCornerId);
-                RemoveOuterLayer(writeableDictionary);
+                nextCornerId = WriteOuterLayerToMatrix(nodeDictionary, matrix, width, layerOffset, nextCornerId);
+                RemoveOuterLayer(nodeDictionary);
 
                 layerOffset++;
             }
 
-            var middleElement = writeableDictionary.First().Key;
+            var middleElement = nodeDictionary.First().Key;
 
             matrix[width / 2][width / 2] = middleElement;
 
             return middleElement;
         }
 
-        private string WriteOuterLayerToMatrix(Dictionary<string, HashSet<string>> writeableDictionary, string[][] matrix, int width, int layerOffset, Dictionary<string, HashSet<string>> originalNodes, string firstCornerId = null)
+        private string WriteOuterLayerToMatrix(Dictionary<string, HashSet<string>> nodeDictionary, string[][] matrix, int width, int layerOffset, string firstCornerId = null)
         {
-            var nodeLayer = writeableDictionary.Where(x => x.Value.Count <= 3).Select(x => new Node { Id = x.Key, Connections = [.. x.Value] }).ToHashSet();
+            var nodeLayer = nodeDictionary.Where(x => x.Value.Count <= 3).Select(x => new Node { Id = x.Key, Connections = [.. x.Value] }).ToHashSet();
             var layerIds = nodeLayer.Select(x => x.Id).ToHashSet();
             var firstNode = firstCornerId == null ? nodeLayer.First(x => x.Connections.Count == 2) : nodeLayer.First(x => x.Id == firstCornerId);
 
             var currentId = firstNode.Id;
             var nextId = firstNode.Connections.First();
-            var currentNodeConnections = writeableDictionary[currentId];
+            var currentNodeConnections = nodeDictionary[currentId];
             var previousId = firstNode.Connections.Last();
 
-            var nextCornerId = writeableDictionary.First(x => x.Value.Count == 4 && x.Value.Contains(nextId) && x.Value.Contains(previousId)).Key;
+            var nextCornerId = nodeDictionary.First(x => x.Value.Count == 4 && x.Value.Contains(nextId) && x.Value.Contains(previousId)).Key;
 
             var directionId = -1;
             var direction = _directions.First();
@@ -240,8 +239,8 @@ namespace AdventOfCode.Days
             {
                 matrix[i][j] = currentId; // set matrix value
 
-                nextId = writeableDictionary[currentId].First(x => x != currentId && x != previousId && layerIds.Contains(x)); // move forward through the layer
-                currentNodeConnections = writeableDictionary[currentId];
+                nextId = nodeDictionary[currentId].First(x => x != currentId && x != previousId && layerIds.Contains(x)); // move forward through the layer
+                currentNodeConnections = nodeDictionary[currentId];
                 previousId = currentId;
                 currentId = nextId;
 
@@ -294,7 +293,6 @@ namespace AdventOfCode.Days
             }
             return removedNodes;
         }
-
 
         private Dictionary<string, HashSet<string>> GetNodeDictionary()
         {
