@@ -95,10 +95,10 @@ namespace AdventOfCode.Days
                     break;
             }
 
-            var x_points = FindPoint("X", relativePoints);
-            var points_2 = FindPoint("RKBB", relativePoints); // between DTKRVN and PRTSBT
-            var points_3 = FindPoint("DTKRVN", relativePoints); // DTKRVN is +269,+267 from WPJHB
-            var points_4 = FindPoint("PRTSBT", relativePoints); // {RSG is between PRTSBT and MPMV}  ,  {RKBB is between DTKRVN and PRTSBT} 
+            var x_points = FindPoint("X", relativePoints, exactPoints);
+            var points_2 = FindPoint("RKBB", relativePoints, exactPoints); // between DTKRVN and PRTSBT
+            var points_3 = FindPoint("DTKRVN", relativePoints, exactPoints); // DTKRVN is +269,+267 from WPJHB
+            var points_4 = FindPoint("PRTSBT", relativePoints, exactPoints); // {RSG is between PRTSBT and MPMV}  ,  {RKBB is between DTKRVN and PRTSBT} 
 
             //
 

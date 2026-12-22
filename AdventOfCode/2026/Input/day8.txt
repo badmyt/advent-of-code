@@ -1,0 +1,3 @@
+﻿Seed: ndsmjrhf
+Password start: 1000000000000001489
+Password length: 16
